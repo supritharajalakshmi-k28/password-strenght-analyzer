@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CipherVault - Password Strength Analyzer</title>
+    <meta name="description" content="A modern, high-security password strength analyzer that calculates entropy, detects common password reuse via local SHA-256 hashing, and generates custom secure passcodes.">
+    <!-- FontAwesome CDN for premium icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS Styling -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Application Header -->
+        <header>
+            <div class="logo-container">
+                <h1><i class="fas fa-shield-halved"></i> CipherVault</h1>
+                <p>Advanced Real-time Password Strength Auditor & Entropy Calculator</p>
+            </div>
+            <button class="theme-btn" id="theme-toggle" title="Toggle Light/Dark Theme">
+                <i class="fas fa-sun"></i>
+            </button>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <main class="dashboard-grid">
+            <!-- Left Side: Password Entry & Analysis -->
+            <section class="card" aria-labelledby="analyzer-title">
+                <h2 id="analyzer-title"><i class="fas fa-key"></i> Analyze Password</h2>
+                <p class="description-text" style="color: var(--text-secondary); margin-top: -0.5rem; font-size: 0.9rem;">
+                    Enter a password to test its complexity, entropy, and dictionary vulnerability.
+                </p>
+
+                <!-- Password Input Wrapper -->
+                <div class="input-wrapper">
+                    <input type="password" id="password-input" placeholder="Type a password to analyze..." autocomplete="off" aria-label="Enter Password">
+                    <button class="toggle-pwd-btn" id="toggle-password" title="Show Password">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+
+                <!-- Real-time Strength Meter -->
+                <div class="meter-section">
+                    <div class="meter-stats">
+                        <span class="strength-label" id="strength-level">Enter password</span>
+                        <span class="score-badge" id="score-text">0%</span>
+                    </div>
+                    <div class="meter-container" style="margin-top: 0.5rem;">
+                        <div class="meter-fill" id="strength-meter-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Checklist Requirements -->
+                <ul class="checklist" id="checklist-requirements">
+                    <li id="chk-length" class="invalid"><i class="far fa-circle"></i> At least 12 characters</li>
+                    <li id="chk-upper" class="invalid"><i class="far fa-circle"></i> Uppercase letters (A-Z)</li>
+                    <li id="chk-lower" class="invalid"><i class="far fa-circle"></i> Lowercase letters (a-z)</li>
+                    <li id="chk-number" class="invalid"><i class="far fa-circle"></i> Numerical digits (0-9)</li>
+                    <li id="chk-symbol" class="invalid"><i class="far fa-circle"></i> Special symbols (@, $, #, etc.)</li>
+                </ul>
+
+                <!-- Warning Notification Box -->
+                <div class="warning-box hidden" id="warning-container">
+                    <div class="warning-item hidden" id="common-warning">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        <span><strong>Critical Warning:</strong> This is a highly common password! Brute-forcing scripts will guess this in milliseconds.</span>
+                    </div>
+                    <div class="warning-item hidden" id="reuse-warning">
+                        <i class="fas fa-arrows-spin"></i>
+                        <span><strong>Password Reuse Detected:</strong> This matches a password you previously audited. Reusing credentials across sites is dangerous.</span>
+                    </div>
+                </div>
+
+                <!-- Live suggestions list -->
+                <div class="suggestions-box">
+                    <h3>Actionable Improvement Suggestions:</h3>
+                    <ul class="suggestions-list" id="suggestions-list">
+                        <li><i class="fas fa-info-circle"></i> Type a password to view strength details.</li>
+                    </ul>
+                </div>
+
+                <!-- Button to Record Current Audit Entry in Local History -->
+                <button class="btn btn-secondary" id="log-history-btn">
+                    <i class="fas fa-floppy-disk"></i> Log Check Safely (SHA-256 Hashed)
+                </button>
+            </section>
+
+            <!-- Right Side: Generator & Audit Logs -->
+            <div style="display: flex; flex-direction: column; gap: 2rem;">
+                
+                <!-- Strong Password Generator -->
+                <section class="card" aria-labelledby="generator-title">
+                    <h2 id="generator-title"><i class="fas fa-arrows-rotate"></i> Strong Password Generator</h2>
+                    
+                    <div class="generator-control-grid">
+                        <!-- Length Slider -->
+                        <div class="slider-container">
+                            <div class="slider-labels">
+                                <span>Password Length:</span>
+                                <span id="gen-length-value">16</span>
+                            </div>
+                            <input type="range" id="gen-length" class="range-slider" min="8" max="64" value="16">
+                        </div>
+
+                        <!-- Checkbox Options -->
+                        <div class="options-grid">
+                            <label class="option-checkbox">
+                                <input type="checkbox" id="gen-upper" checked>
+                                <span class="checkbox-custom"></span>
+                                Uppercase (A-Z)
+                            </label>
+                            <label class="option-checkbox">
+                                <input type="checkbox" id="gen-lower" checked>
+                                <span class="checkbox-custom"></span>
+                                Lowercase (a-z)
+                            </label>
+                            <label class="option-checkbox">
+                                <input type="checkbox" id="gen-number" checked>
+                                <span class="checkbox-custom"></span>
+                                Numbers (0-9)
+                            </label>
+                            <label class="option-checkbox">
+                                <input type="checkbox" id="gen-symbol" checked>
+                                <span class="checkbox-custom"></span>
+                                Symbols (!@#$)
+                            </label>
+                        </div>
+
+                        <!-- Output and Copy Area -->
+                        <div class="generator-output">
+                            <input type="text" id="generated-password" readonly placeholder="Click Generate..." aria-label="Generated Password">
+                            <button class="icon-btn" id="copy-btn" title="Copy to Clipboard">
+                                <i class="far fa-copy"></i>
+                                <span class="tooltip" id="copy-tooltip">Copied!</span>
+                            </button>
+                        </div>
+
+                        <button class="btn" id="generate-btn">
+                            <i class="fas fa-cog"></i> Generate Password
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Entropy Display & Audit Log -->
+                <section class="card" aria-labelledby="entropy-history-title">
+                    <h2 id="entropy-history-title"><i class="fas fa-calculator"></i> Security Info & History</h2>
+                    
+                    <!-- Entropy Rating Badge -->
+                    <div class="entropy-container">
+                        <span class="entropy-title">Password Entropy:</span>
+                        <span class="entropy-val" id="entropy-value">0 bits</span>
+                    </div>
+
+                    <!-- Secure Log History (Hash-based) -->
+                    <div class="history-section">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h3 style="font-size: 1rem; color: var(--text-secondary);"><i class="fas fa-fingerprint"></i> Hashed Audit Log:</h3>
+                            <button class="btn btn-secondary" id="clear-history-btn" style="padding: 0.35rem 0.65rem; font-size: 0.75rem; width: auto; border-radius: 6px;">
+                                Clear History
+                            </button>
+                        </div>
+                        <div class="history-list-container">
+                            <p class="no-history-text" id="no-history-msg">No passwords logged yet. Click "Log Check Safely" to record audits securely using hashing.</p>
+                            <div id="history-list" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Scripts Integration -->
+    <script src="js/dictionary.js"></script>
+    <script src="js/generator.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

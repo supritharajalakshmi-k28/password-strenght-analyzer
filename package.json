@@ -1,0 +1,17 @@
+{
+  "name": "password-strength-analyzer",
+  "version": "1.0.0",
+  "description": "A modern and responsive Password Strength Analyzer",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx -y http-server -p 3000"
+  },
+  "keywords": [
+    "password",
+    "security",
+    "analyzer",
+    "entropy"
+  ],
+  "author": "",
+  "license": "ISC"
+}
